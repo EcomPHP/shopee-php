@@ -19,6 +19,7 @@ use EcomPHP\Shopee\Resources\Chat;
 use EcomPHP\Shopee\Resources\Discount;
 use EcomPHP\Shopee\Resources\FirstMile;
 use EcomPHP\Shopee\Resources\FollowPrize;
+use EcomPHP\Shopee\Resources\Media;
 use EcomPHP\Shopee\Resources\MediaSpace;
 use EcomPHP\Shopee\Resources\Merchant;
 use EcomPHP\Shopee\Resources\Push;
@@ -27,6 +28,7 @@ use EcomPHP\Shopee\Resources\ShopCategory;
 use EcomPHP\Shopee\Resources\ShopFlashSale;
 use EcomPHP\Shopee\Resources\TopPicks;
 use EcomPHP\Shopee\Resources\Voucher;
+use EcomPHP\Shopee\Resources\Video;
 use GuzzleHttp\Client as GuzzleHttpClient;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
@@ -61,10 +63,12 @@ use Psr\Http\Message\RequestInterface;
  * @property-read TopPicks $TopPicks
  * @property-read ShopCategory $ShopCategory
  * @property-read Returns $Returns
+ * @property-read Media $Media
  * @property-read MediaSpace $MediaSpace
  * @property-read Merchant $Merchant
  * @property-read Push $Push
  * @property-read ShopFlashSale $ShopFlashSale
+ * @property-read Video $Video
  */
 class Client
 {
@@ -88,10 +92,12 @@ class Client
         TopPicks::class,
         ShopCategory::class,
         Returns::class,
+        Media::class,
         MediaSpace::class,
         Merchant::class,
         Push::class,
         ShopFlashSale::class,
+        Video::class,
     ];
 
     protected $partner_id;
@@ -99,6 +105,7 @@ class Client
     protected $debug_mode = false;
     protected $shop_id;
     protected $principal_id;
+    protected $user_id;
     protected $access_token;
 
     protected $china_region = false;
@@ -135,6 +142,7 @@ class Client
     {
         $this->shop_id = intval($shop_id);
         $this->principal_id = null;
+        $this->user_id = null;
         $this->access_token = $access_token;
     }
 
@@ -142,6 +150,15 @@ class Client
     {
         $this->shop_id = null;
         $this->principal_id = intval($principal_id);
+        $this->user_id = null;
+        $this->access_token = $access_token;
+    }
+
+    public function setUserAccessToken($user_id, $access_token)
+    {
+        $this->shop_id = null;
+        $this->principal_id = null;
+        $this->user_id = $user_id;
         $this->access_token = $access_token;
     }
 
@@ -215,7 +232,11 @@ class Client
                 $query['access_token'] = $this->access_token;
             }
 
-            if ($this->principal_id) {
+            if (strpos($uri->getPath(), '/api/v2/video/') === 0) {
+                if ($this->user_id !== null) {
+                    $query['user_id'] = $this->user_id;
+                }
+            } elseif ($this->principal_id) {
                 $query['principal_id'] = $this->principal_id;
             } elseif ($this->shop_id) {
                 $query['shop_id'] = $this->shop_id;
@@ -303,7 +324,12 @@ class Client
             'principal_id' => '',
         ], $query);
 
-        $identityId = $query['principal_id'] ?: $query['shop_id'];
+        if (strpos($path, '/api/v2/video/') === 0) {
+            unset($query['shop_id'], $query['principal_id']);
+            $identityId = $query['user_id'] ?? '';
+        } else {
+            $identityId = $query['principal_id'] ?: $query['shop_id'];
+        }
         $stringToBeSigned = $this->partnerId() . $path . $query['timestamp'] . $query['access_token'] . $identityId;
         $query['sign'] = hash_hmac('sha256', $stringToBeSigned, $this->partnerKey());
     }

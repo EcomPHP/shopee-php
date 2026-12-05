@@ -36,11 +36,11 @@ class MediaSpace extends Resource
     public function uploadVideoPart($video_upload_id, $part_seq, $content_md5, $part_content)
     {
         return $this->call('POST', 'media_space/upload_video_part', [
-            RequestOptions::JSON => [
-                'video_upload_id' => $video_upload_id,
-                'part_seq' => $part_seq,
-                'content_md5' => $content_md5,
-                'part_content' => $part_content,
+            RequestOptions::MULTIPART => [
+                ['name' => 'video_upload_id', 'contents' => $video_upload_id],
+                ['name' => 'part_seq', 'contents' => (string) $part_seq],
+                ['name' => 'content_md5', 'contents' => $content_md5],
+                ['name' => 'part_content', 'contents' => $part_content, 'filename' => 'part.bin'],
             ]
         ]);
     }
@@ -87,32 +87,33 @@ class MediaSpace extends Resource
 
     /**
      * API: v2.media_space.upload_image
-     * Use this API to upload multiple image files (less than 9 images).
+     * Upload one image or an array of up to eight images.
      */
     public function uploadImage($image, $scene = null, $ratio = null)
     {
-        $filename = 'image.jpg';
-        if ($image instanceof \SplFileInfo) {
-            $filename = $image->getFilename();
-            $image = file_get_contents($image->getPathname());
+        $images = is_array($image) ? $image : [$image];
+        if (count($images) < 1 || count($images) > 8) {
+            throw new \InvalidArgumentException('Provide between one and eight images.');
         }
 
-        return $this->call('POST', 'media_space/upload_image', [
-            RequestOptions::MULTIPART => [
-                [
-                    'name' => 'image',
-                    'contents' => $image,
-                    'filename' => $filename,
-                ],
-                [
-                    'name' => 'scene',
-                    'contents' => $scene,
-                ],
-                [
-                    'name' => 'ratio',
-                    'contents' => $ratio,
-                ]
-            ]
-        ]);
+        $parts = [];
+        foreach ($images as $file) {
+            $filename = 'image.jpg';
+            if ($file instanceof \SplFileInfo) {
+                $filename = $file->getFilename();
+                $file = file_get_contents($file->getPathname());
+            }
+
+            $parts[] = ['name' => 'image', 'contents' => $file, 'filename' => $filename];
+        }
+
+        if ($scene !== null) {
+            $parts[] = ['name' => 'scene', 'contents' => $scene];
+        }
+        if ($ratio !== null) {
+            $parts[] = ['name' => 'ratio', 'contents' => $ratio];
+        }
+
+        return $this->call('POST', 'media_space/upload_image', [RequestOptions::MULTIPART => $parts]);
     }
 }
