@@ -3,6 +3,8 @@
         "shopee": {
             "command": "php",
             "args": [
+                "-d",
+                "display_errors=stderr",
                 "bin/shopee-mcp-server"
             ]
         }
