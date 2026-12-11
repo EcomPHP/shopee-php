@@ -17,6 +17,7 @@ use EcomPHP\Shopee\Resources\Ads;
 use EcomPHP\Shopee\Resources\BundleDeal;
 use EcomPHP\Shopee\Resources\Chat;
 use EcomPHP\Shopee\Resources\Discount;
+use EcomPHP\Shopee\Resources\Fbs;
 use EcomPHP\Shopee\Resources\FirstMile;
 use EcomPHP\Shopee\Resources\FollowPrize;
 use EcomPHP\Shopee\Resources\Media;
@@ -56,6 +57,7 @@ use Psr\Http\Message\RequestInterface;
  * @property-read Product $Product
  * @property-read Shop $Shop
  * @property-read FirstMile $FirstMile
+ * @property-read Fbs $Fbs
  * @property-read Discount $Discount
  * @property-read BundleDeal $BundleDeal
  * @property-read AddOnDeal $AddOnDeal
@@ -86,6 +88,7 @@ class Client
         Product::class,
         Shop::class,
         FirstMile::class,
+        Fbs::class,
         Discount::class,
         BundleDeal::class,
         AddOnDeal::class,
