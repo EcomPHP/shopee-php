@@ -93,6 +93,21 @@ class Video extends Resource
         return $this->get('get_video_detail_product_performance', $params);
     }
 
+    public function getAffiliatePdpVideoList($params = [])
+    {
+        return $this->get('get_affiliate_pdp_video_list', $params);
+    }
+
+    public function getProductPageVideoEligibility($params = [])
+    {
+        return $this->get('get_product_page_video_eligibility', $params);
+    }
+
+    public function updateProductPageVideoEligibility($data)
+    {
+        return $this->post('update_product_page_video_eligibility', $data);
+    }
+
     private function get($action, $params)
     {
         return $this->call('GET', 'video/'.$action, [RequestOptions::QUERY => $params]);
