@@ -303,6 +303,20 @@ class PaymentTest extends TestCase
         $this->assertEquals($expectedResponse, $result);
     }
 
+    public function testGetCnpjList()
+    {
+        $expectedResponse = ['response' => []];
+
+        $this->client->expects($this->once())
+            ->method('call')
+            ->with('GET', 'payment/get_cnpj_list')
+            ->willReturn($expectedResponse);
+
+        $result = $this->payment->getCnpjList();
+
+        $this->assertEquals($expectedResponse, $result);
+    }
+
     public function testGetPayoutInfo()
     {
         $params = ['payout_id' => 12345];

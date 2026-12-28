@@ -218,6 +218,15 @@ class Payment extends Resource
     }
 
     /**
+     * API: v2.payment.get_cnpj_list
+     * Query cnpj list associated with shop.
+     */
+    public function getCnpjList()
+    {
+        return $this->call('GET', 'payment/get_cnpj_list');
+    }
+
+    /**
      * API: v2.payment.get_payout_info
      * This is a new API which applicable for Cross Border (CB) sellers only to get the shop's payout data, will be used for the original API v2.get_payout_details replacement, we provide data such as the payout amount, currency, FX rate, the payout's associated order income and adjustment records etc.
      */
